@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You 🎁</title>
+
+  <!-- Google Font for lofi / aesthetic feel -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      background: url('beige.jpg') center / cover no-repeat fixed;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      color: #f9fafb;
+    }
+
+    /* Canvas for rain / falling images */
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      background: rgba(107, 15, 26, 0.88);
+      border-radius: 22px;
+      padding: 35px 50px;
+      width: 520px;
+      text-align: center;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.45);
+    }
+
+    .image-placeholder {
+      width: 100%;
+      height: 160px;
+      border-radius: 15px;
+      background: rgba(255,255,255,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      color: rgba(255,255,255,0.6);
+      font-size: 14px;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .hint {
+      font-size: 13px;
+      opacity: 0.8;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      outline: none;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, #f472b6, #fb7185);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(244,114,182,0.4);
+      opacity: 0.95;
+    }
+
+    .error {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #fca5a5;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Falling images canvas -->
+  <canvas id="rain"></canvas>
+
+  <div class="card">
+    <!-- Replace this div with an <img> tag if you want -->
+    <img src="botchi.jpg" class="image-placeholder" />
+
+    <h1>Who's the fattest animal in the world?</h1>
+    <div class="hint">Hint: it's white and loves the cold ❄️</div>
+
+    <input type="text" id="answer" placeholder="Type your answer..." />
+    <button onclick="checkAnswer()">Unlock 🎄</button>
+
+    <div class="error" id="error">Hmm… that's not right 🤍</div>
+  </div>
+
+  <script>
+    function checkAnswer() {
+      const input = document.getElementById('answer').value.toLowerCase().trim();
+      const error = document.getElementById('error');
+
+      if (input === 'botchi') {
+        // Later we will change this to redirect to page 2
+        window.location.href = 'mental.html';
+      } else {
+        error.style.display = 'block';
+      }
+    }
+
+    /* Falling lilies / strawberries logic */
+    const canvas = document.getElementById('rain');
+    const ctx = canvas.getContext('2d');
+
+    let width, height;
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // CHANGE THESE IMAGE SOURCES to your own PNGs
+    const images = [
+      'strawberry.png',
+      'lily.png'
+    ];
+
+    const loadedImages = images.map(src => {
+      const img = new Image();
+      img.src = src;
+      return img;
+    });
+
+    const drops = Array.from({ length: 70 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      speed: 0.5 + Math.random() * 1.2,
+      size: 36 + Math.random() * 28,
+      img: loadedImages[Math.floor(Math.random() * loadedImages.length)]
+    }));
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+
+      drops.forEach(d => {
+        ctx.drawImage(d.img, d.x, d.y, d.size, d.size);
+        d.y += d.speed;
+
+        if (d.y > height) {
+          d.y = -d.size;
+          d.x = Math.random() * width;
+        }
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+
+</body>
+</html>

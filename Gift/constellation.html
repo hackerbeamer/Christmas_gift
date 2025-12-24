@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connect the Stars - Lynx</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;font-family:'Poppins',sans-serif}
+
+body{
+  margin:0;min-height:100vh;
+  background:url('beige.jpg') center/cover no-repeat fixed;
+  display:flex;flex-direction:column;align-items:center;
+  color:#fff;
+}
+
+canvas#rain{
+  position:fixed;
+  inset:0;
+  z-index:0;
+}
+
+/* MAIN CARD */
+.card{
+  width:520px;
+  background:rgba(107,15,26,.9);
+  border-radius:28px;
+  padding:28px;
+  text-align:center;
+  box-shadow:0 14px 40px rgba(0,0,0,.45);
+  margin-top:40px;
+  z-index:2;
+}
+
+h1{font-size:24px;margin-bottom:8px}
+.subtitle{font-size:14px;opacity:.85;margin-bottom:18px}
+
+/* PUZZLE CANVAS */
+#starCanvas{
+  width:100%;
+  height:420px;
+  border-radius:18px;
+  background:rgba(255,255,255,.06);
+  cursor:pointer;
+  margin-bottom:12px;
+}
+
+#msg{
+  font-size:14px;
+  color:#fecaca;
+  min-height:20px;
+}
+
+#nextBtn{
+  display:none;
+  margin-top:14px;
+  padding:12px 26px;
+  border-radius:16px;
+  font-size:14px;
+  cursor:pointer;
+  background:linear-gradient(135deg,#f472b6,#fb7185);
+  border:none;
+  color:#fff;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="rain"></canvas>
+
+<div class="card">
+  <h1>Connect the Stars ✨</h1>
+  <div class="subtitle">Click the stars in order to form the Lynx constellation</div>
+
+  <canvas id="starCanvas"></canvas>
+  <div id="msg"></div>
+  <button id="nextBtn" onclick="goNext()">Next ➜</button>
+</div>
+
+<script>
+/* ===== BACKGROUND RAIN ===== */
+const canvasRain = document.getElementById('rain');
+const ctxRain = canvasRain.getContext('2d');
+
+function resizeRain(){
+  canvasRain.width = innerWidth;
+  canvasRain.height = innerHeight;
+}
+addEventListener('resize', resizeRain);
+resizeRain();
+
+const imgs = ['strawberry.png','lily.png'].map(src=>{
+  const i = new Image(); i.src = src; return i;
+});
+
+const rain = Array.from({length:60},()=>({
+  x:Math.random()*canvasRain.width,
+  y:Math.random()*canvasRain.height,
+  speed:.7+Math.random()*1.2,
+  size:34+Math.random()*26,
+  img:imgs[Math.floor(Math.random()*imgs.length)]
+}));
+
+(function animRain(){
+  ctxRain.clearRect(0,0,canvasRain.width,canvasRain.height);
+  rain.forEach(p=>{
+    ctxRain.drawImage(p.img,p.x,p.y,p.size,p.size);
+    p.y+=p.speed;
+    if(p.y>canvasRain.height){
+      p.y=-p.size;
+      p.x=Math.random()*canvasRain.width;
+    }
+  });
+  requestAnimationFrame(animRain);
+})();
+
+/* ===== LYNX CONSTELLATION PUZZLE ===== */
+const canvas = document.getElementById('starCanvas');
+const ctx = canvas.getContext('2d');
+const msg = document.getElementById('msg');
+const nextBtn = document.getElementById('nextBtn');
+
+/* Accurate Lynx constellation layout (based on reference image) */
+const stars = [
+  {x:0.08, y:0.78}, // head cluster
+  {x:0.12, y:0.72},
+  {x:0.16, y:0.70},
+
+  {x:0.28, y:0.68}, // long diagonal body
+  {x:0.40, y:0.62},
+  {x:0.55, y:0.54},
+
+  {x:0.58, y:0.38}, // sharp upward turn
+  {x:0.68, y:0.26},
+  {x:0.75, y:0.22}  // tip
+];
+
+const correctOrder = [0,1,2,3,4,5,6,7,8];
+let clicked = [];
+
+function resizeCanvas(){
+  const r = canvas.getBoundingClientRect();
+  canvas.width = r.width;
+  canvas.height = r.height;
+  draw();
+}
+addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  /* draw lines */
+  if(clicked.length > 1){
+    ctx.beginPath();
+    clicked.forEach((i,n)=>{
+      const s = stars[i];
+      const x = s.x * canvas.width;
+      const y = s.y * canvas.height;
+      n === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    });
+    ctx.strokeStyle = '#fb7185';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  /* draw stars */
+  stars.forEach((s,i)=>{
+    const x = s.x * canvas.width;
+    const y = s.y * canvas.height;
+    ctx.beginPath();
+    ctx.arc(x,y,8,0,Math.PI*2);
+    ctx.fillStyle = clicked.includes(i) ? '#fb7185' : '#fff';
+    ctx.fill();
+    ctx.strokeStyle = '#f472b6';
+    ctx.stroke();
+  });
+}
+
+canvas.addEventListener('click', e=>{
+  const r = canvas.getBoundingClientRect();
+  const mx = e.clientX - r.left;
+  const my = e.clientY - r.top;
+
+  stars.forEach((s,i)=>{
+    const x = s.x * canvas.width;
+    const y = s.y * canvas.height;
+    if(Math.hypot(mx-x,my-y) < 14 && !clicked.includes(i)){
+      clicked.push(i);
+      draw();
+      check();
+    }
+  });
+});
+
+function check(){
+  for(let i=0;i<clicked.length;i++){
+    if(clicked[i] !== correctOrder[i]){
+      msg.textContent = 'Oops, try again 🌸';
+      setTimeout(()=>{
+        clicked = [];
+        msg.textContent = '';
+        draw();
+      },600);
+      return;
+    }
+  }
+
+  if(clicked.length === correctOrder.length){
+    msg.textContent = 'You formed the Lynx constellation! ✨';
+    nextBtn.style.display = 'inline-block';
+  }
+}
+
+function goNext(){
+  location.href = 'trivia.html';
+}
+</script>
+
+</body>
+</html>

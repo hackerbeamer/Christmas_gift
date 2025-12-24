@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mental Ability</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: url('beige.jpg') center / cover no-repeat fixed;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 520px;
+      max-width: 90vw;
+      background: rgba(107, 15, 26, 0.88);
+      border-radius: 22px;
+      padding: 30px 40px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      opacity: 0.85;
+      margin-bottom: 22px;
+    }
+
+    .question {
+      margin-bottom: 18px;
+    }
+
+    .question p {
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    label {
+      display: block;
+      background: rgba(255,255,255,0.12);
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    label:hover {
+      background: rgba(255,255,255,0.18);
+    }
+
+    button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 11px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #f472b6, #fb7185);
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .error {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 13px;
+      color: #fecaca;
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+<canvas id="rain"></canvas>
+
+<div class="card">
+  <h1>Mental Ability</h1>
+  <div class="subtitle">Answer all correctly to continue 🤍</div>
+
+  <div class="question">
+    <p>1. If all roses are flowers and some flowers fade quickly, which is true?</p>
+    <label><input type="radio" name="q1"> All roses fade quickly</label>
+    <label><input type="radio" name="q1" data-correct> Some roses may fade quickly</label>
+    <label><input type="radio" name="q1"> No roses fade quickly</label>
+  </div>
+
+  <div class="question">
+    <p>2. What comes next? 2, 4, 8, 16, ___</p>
+    <label><input type="radio" name="q2"> 18</label>
+    <label><input type="radio" name="q2" data-correct> 32</label>
+    <label><input type="radio" name="q2"> 24</label>
+  </div>
+
+  <div class="question">
+    <p>3. What’s the most common element on the surface of the planet?</p>
+    <label><input type="radio" name="q3"> Oxygen</label>
+    <label><input type="radio" name="q3"> Nitrogen</label>
+    <label><input type="radio" name="q3"> Argon</label>
+    <label><input type="radio" name="q3" data-correct> Water</label>
+  </div>
+
+  <button onclick="check()">Continue ➜</button>
+  <div class="error" id="error">Please answer everything correctly.</div>
+</div>
+
+<script>
+  function check() {
+    const correct = document.querySelectorAll('[data-correct]');
+    for (let c of correct) {
+      if (!c.checked) {
+        document.getElementById('error').style.display = 'block';
+        return;
+      }
+    }
+    window.location.href = "english.html";
+  }
+
+  // falling strawberries & lilies
+  const canvas = document.getElementById('rain');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const imgs = ['strawberry.png','lily.png'].map(src => {
+    const i = new Image(); i.src = src; return i;
+  });
+
+  const drops = Array.from({length: 70}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    speed: 0.6 + Math.random() * 1.3,
+    size: 36 + Math.random() * 28,
+    img: imgs[Math.floor(Math.random() * imgs.length)]
+  }));
+
+  function animate() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    drops.forEach(d => {
+      ctx.drawImage(d.img, d.x, d.y, d.size, d.size);
+      d.y += d.speed;
+      if (d.y > canvas.height) {
+        d.y = -d.size;
+        d.x = Math.random() * canvas.width;
+      }
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+</script>
+</body>
+</html>

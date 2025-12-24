@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Song for You</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;font-family:'Poppins',sans-serif}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:url('beige.jpg') center/cover no-repeat fixed;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#fff;
+  overflow:hidden;
+}
+
+/* Rain */
+canvas#rain{
+  position:fixed;
+  inset:0;
+  z-index:0;
+}
+
+/* Card */
+.card{
+  background:rgba(107,15,26,.92);
+  border-radius:30px;
+  padding:30px;
+  box-shadow:0 18px 50px rgba(0,0,0,.5);
+  position:relative;
+  z-index:1;
+}
+
+/* Video frame */
+.video-frame{
+  width:360px;
+  height:640px;
+  background:#f5efe6;
+  border:4px solid #6b0f1a;
+  border-radius:26px;
+  padding:10px;
+  box-shadow:
+    inset 0 0 20px rgba(0,0,0,.08),
+    0 12px 35px rgba(0,0,0,.4);
+  animation:float 6s ease-in-out infinite;
+}
+
+.video-frame video{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:18px;
+  background:#000;
+}
+
+/* Floating animation */
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-6px)}
+}
+
+/* Back button */
+.back{
+  position:absolute;
+  top:-54px;
+  left:10px;
+  background:#6b0f1a;
+  padding:10px 20px;
+  border-radius:18px;
+  font-size:14px;
+  cursor:pointer;
+  transition:.3s ease;
+}
+
+.back:hover{
+  transform:translateY(-3px);
+  background:#7e1522;
+  box-shadow:0 16px 40px rgba(0,0,0,.55);
+}
+
+/* Letter button (top right) */
+.letter-btn{
+  position:absolute;
+  top:-54px;
+  right:10px;
+  background:#6b0f1a;
+  color:#fff;
+  padding:10px 18px;
+  border-radius:18px;
+  font-size:14px;
+  cursor:pointer;
+  box-shadow:0 10px 30px rgba(0,0,0,.4);
+  transition:.35s ease;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.letter-btn:hover{
+  transform:translateY(-3px);
+  background:#7e1522;
+  box-shadow:0 16px 40px rgba(0,0,0,.55);
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="rain"></canvas>
+
+<div class="card">
+  <div class="back" onclick="goBack()">← Back</div>
+
+  <div class="letter-btn" onclick="goLetter()">
+    💌 Read the letter
+  </div>
+
+  <div class="video-frame">
+    <video
+      src="test.mov"
+      controls
+      playsinline
+    ></video>
+  </div>
+</div>
+
+<script>
+// Rain effect
+const canvas = document.getElementById('rain');
+const ctx = canvas.getContext('2d');
+let w,h;
+
+function resize(){
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+const imgs = ['strawberry.png','lily.png'].map(s=>{
+  const i=new Image(); i.src=s; return i;
+});
+
+const drops = Array.from({length:70},()=>({
+  x:Math.random()*w,
+  y:Math.random()*h,
+  s:0.6+Math.random()*1.3,
+  size:36+Math.random()*28,
+  img:imgs[Math.floor(Math.random()*imgs.length)]
+}));
+
+function animate(){
+  ctx.clearRect(0,0,w,h);
+  drops.forEach(d=>{
+    ctx.drawImage(d.img,d.x,d.y,d.size,d.size);
+    d.y+=d.s;
+    if(d.y>h){
+      d.y=-d.size;
+      d.x=Math.random()*w;
+    }
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+// Navigation
+function goBack(){ window.location.href="choice.html"; }
+function goLetter(){ window.location.href="letter.html"; }
+</script>
+
+</body>
+</html>

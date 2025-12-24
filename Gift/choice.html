@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Choose Your Gift</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;font-family:'Poppins',sans-serif}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:url('beige.jpg') center/cover no-repeat fixed;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#fff;
+  overflow:hidden;
+}
+
+/* Rain Canvas */
+canvas#rain{
+  position:fixed;
+  inset:0;
+  z-index:0;
+}
+
+/* Card */
+.card{
+  width:420px;
+  background:rgba(107,15,26,.92);
+  border-radius:30px;
+  padding:44px 36px 48px;
+  box-shadow:0 18px 50px rgba(0,0,0,.5);
+  text-align:center;
+  position:relative;
+  z-index:1;
+}
+
+h1{
+  font-size:22px;
+  margin-bottom:34px;
+}
+
+/* Single Gift */
+.gift{
+  width:100%;
+  border-radius:26px;
+  cursor:pointer;
+  position:relative;
+  transition:.4s ease;
+}
+
+.gift img{
+  width:100%;
+  border-radius:26px;
+  box-shadow:0 14px 40px rgba(0,0,0,.45);
+}
+
+/* Hover animation */
+.gift:hover{
+  transform:translateY(-10px) scale(1.04);
+}
+
+/* Glow */
+.gift::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:26px;
+  opacity:0;
+  transition:.4s;
+  box-shadow:0 0 40px rgba(255,190,210,.55);
+}
+
+.gift:hover::after{
+  opacity:1;
+}
+
+/* Emoji overlay */
+.emoji{
+  position:absolute;
+  top:14px;
+  right:16px;
+  font-size:30px;
+  z-index:2;
+  filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="rain"></canvas>
+
+<div class="card">
+  <h1></h1>
+
+  <div class="gift" onclick="goNext()">
+    <div class="emoji">💌</div>
+    <img src="gift.png" alt="Gift">
+  </div>
+</div>
+
+<script>
+// Rain effect
+const canvas = document.getElementById('rain');
+const ctx = canvas.getContext('2d');
+let w,h;
+
+function resize(){
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+const imgs = ['strawberry.png','lily.png'].map(src=>{
+  const img=new Image(); img.src=src; return img;
+});
+
+const drops = Array.from({length:70},()=>({
+  x:Math.random()*w,
+  y:Math.random()*h,
+  s:0.6+Math.random()*1.3,
+  size:36+Math.random()*28,
+  img:imgs[Math.floor(Math.random()*imgs.length)]
+}));
+
+function animate(){
+  ctx.clearRect(0,0,w,h);
+  drops.forEach(d=>{
+    ctx.drawImage(d.img,d.x,d.y,d.size,d.size);
+    d.y+=d.s;
+    if(d.y>h){
+      d.y=-d.size;
+      d.x=Math.random()*w;
+    }
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* Navigation */
+function goNext(){
+  window.location.href = "letter.html"; 
+  // change to "cover.html" if you want it to go to the video first
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mushroom Soup Puzzle</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{
+  margin:0;min-height:100vh;
+  background:url('beige.jpg') center/cover no-repeat fixed;
+  display:flex;justify-content:center;align-items:center;
+  color:#fff;overflow:hidden
+}
+canvas{position:fixed;inset:0;z-index:0}
+
+.card{
+  position:relative;z-index:1;
+  width:760px;
+  background:rgba(107,15,26,.88);
+  border-radius:24px;
+  padding:38px 50px;
+  box-shadow:0 16px 40px rgba(0,0,0,.45);
+  text-align:center
+}
+
+h1{font-size:22px;margin-bottom:6px}
+.subtitle{font-size:14px;opacity:.85;margin-bottom:26px}
+
+.flow{
+  display:grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap:14px;
+  margin-bottom:28px
+}
+
+.drop{
+  background:rgba(255,255,255,.12);
+  border:2px dashed rgba(255,255,255,.4);
+  border-radius:14px;
+  padding:14px 8px;
+  min-height:58px;
+  font-size:13px
+}
+
+.drop strong{display:block;margin-bottom:6px;opacity:.8}
+
+.options{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  justify-content:center
+}
+
+.option{
+  background:rgba(255,255,255,.18);
+  padding:12px 16px;
+  border-radius:14px;
+  cursor:grab;
+  font-size:14px
+}
+
+.message{margin-top:18px;font-size:14px;opacity:.9}
+
+button{
+  margin-top:16px;
+  padding:12px 22px;
+  border-radius:14px;
+  border:none;
+  background:linear-gradient(135deg,#f472b6,#fb7185);
+  color:#fff;
+  font-size:14px;
+  cursor:pointer
+}
+
+#nextBtn{display:none}
+</style>
+</head>
+<body>
+
+<canvas id="rain"></canvas>
+
+<div class="card">
+  <h1>Build the Mushroom Soup Recipe 🍄</h1>
+  <div class="subtitle">Drag the steps into the correct order</div>
+
+  <div class="flow">
+    <div class="drop" data-index="0"><strong>1</strong></div>
+    <div class="drop" data-index="1"><strong>2</strong></div>
+    <div class="drop" data-index="2"><strong>3</strong></div>
+    <div class="drop" data-index="3"><strong>4</strong></div>
+    <div class="drop" data-index="4"><strong>5</strong></div>
+    <div class="drop" data-index="5"><strong>6</strong></div>
+  </div>
+
+  <div class="options" id="options"></div>
+
+  <div class="message" id="msg"></div>
+
+  <button id="enterBtn" onclick="checkOrder()">Enter ✓</button>
+  <button id="nextBtn" onclick="goNext()">Next ➜</button>
+</div>
+
+<script>
+/* ===== FLOWCHART LOGIC (RESET FIX) ===== */
+
+const correctOrder = [
+  'Slice the mushrooms',
+  'Sauté mushrooms with butter and garlic',
+  'Add broth and simmer gently',
+  'Pour in cream and season',
+  'Blend until smooth',
+  'Serve warm and enjoy'
+];
+
+let dragged = null;
+
+const optionsBox = document.getElementById('options');
+const drops = document.querySelectorAll('.drop');
+const msg = document.getElementById('msg');
+const enterBtn = document.getElementById('enterBtn');
+const nextBtn = document.getElementById('nextBtn');
+
+function initOptions() {
+  optionsBox.innerHTML = '';
+  [...correctOrder].sort(() => Math.random() - 0.5).forEach(text => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.textContent = text;
+    div.draggable = true;
+
+    div.addEventListener('dragstart', () => dragged = text);
+    optionsBox.appendChild(div);
+  });
+}
+
+function resetDrops() {
+  drops.forEach((drop, i) => {
+    drop.innerHTML = `<strong>${i + 1}</strong>`;
+    drop.dataset.filled = '';
+  });
+}
+
+initOptions();
+
+drops.forEach(drop => {
+  drop.addEventListener('dragover', e => e.preventDefault());
+  drop.addEventListener('drop', () => {
+    if (!dragged || drop.dataset.filled) return;
+
+    drop.textContent = dragged;
+    drop.dataset.filled = 'true';
+
+    [...optionsBox.children].forEach(o => {
+      if (o.textContent === dragged) o.remove();
+    });
+
+    dragged = null;
+  });
+});
+
+function checkOrder() {
+  let correct = true;
+
+  drops.forEach((d, i) => {
+    if (!d.dataset.filled || d.textContent !== correctOrder[i]) {
+      correct = false;
+    }
+  });
+
+  if (correct) {
+    msg.textContent = 'Perfect 🤍';
+    enterBtn.style.display = 'none';
+    nextBtn.style.display = 'inline-block';
+  } else {
+    msg.textContent = 'Not quite yet, try again 🌸';
+    resetDrops();
+    initOptions();
+  }
+}
+
+function goNext() {
+  // EASY TO CHANGE
+  window.location.href = 'song.html';
+}
+
+/* ===== FALLING STRAWBERRIES & LILIES ===== */
+const canvas = document.getElementById('rain');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+const imgs = ['strawberry.png','lily.png'].map(s => {
+  const i = new Image();
+  i.src = s;
+  return i;
+});
+
+const rain = Array.from({length:70}, () => ({
+  x: Math.random() * canvas.width,
+  y: Math.random() * canvas.height,
+  speed: 0.6 + Math.random() * 1.3,
+  size: 36 + Math.random() * 28,
+  img: imgs[Math.floor(Math.random() * imgs.length)]
+}));
+
+(function animate() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  rain.forEach(d => {
+    ctx.drawImage(d.img,d.x,d.y,d.size,d.size);
+    d.y += d.speed;
+    if (d.y > canvas.height) {
+      d.y = -d.size;
+      d.x = Math.random() * canvas.width;
+    }
+  });
+  requestAnimationFrame(animate);
+})();
+</script>
+
+
+</body>
+</html>

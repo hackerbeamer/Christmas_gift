@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Letter</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;font-family:'Poppins',sans-serif}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:url('beige.jpg') center/cover no-repeat fixed;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#3a1b1f;
+  overflow:hidden;
+}
+
+/* Rain */
+canvas#rain{
+  position:fixed;
+  inset:0;
+  z-index:0;
+}
+
+/* Page wrapper */
+.wrapper{
+  width:100%;
+  max-width:900px;
+  padding:60px 20px;
+  position:relative;
+  z-index:1;
+}
+
+/* Letter card */
+.letter-card{
+  background:#f6efe6;
+  border:4px solid #6b0f1a;
+  border-radius:30px;
+  padding:52px 48px;
+  box-shadow:
+    inset 0 0 20px rgba(0,0,0,.06),
+    0 18px 50px rgba(0,0,0,.45);
+
+  /* 👇 ADD THESE */
+  max-height:75vh;        /* limits height relative to screen */
+  overflow-y:auto;        /* enables vertical scrolling */
+}
+
+/* Letter text */
+#letter-text{
+  font-size:15px;
+  line-height:2;
+  white-space:pre-wrap;
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+}
+
+.letter-card{
+  scrollbar-width: thin;                  /* Firefox */
+  scrollbar-color: #6b0f1a transparent;
+}
+
+/* WebKit (Chrome, Safari, Edge) */
+.letter-card::-webkit-scrollbar{
+  width:6px;                              /* slimmer */
+}
+
+.letter-card::-webkit-scrollbar-track{
+  background:transparent;
+  margin:18px 0;                         /* pulls it away from top/bottom */
+}
+
+.letter-card::-webkit-scrollbar-thumb{
+  background:rgba(107,15,26,0.65);        /* softer color */
+  border-radius:10px;
+  border:2px solid #f6efe6;               /* makes it feel inset */
+}
+
+.letter-card::-webkit-scrollbar-thumb:hover{
+  background:rgba(107,15,26,0.85);
+}
+
+.letter-card{
+  scroll-behavior:smooth;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="rain"></canvas>
+
+<div class="wrapper">
+  <div class="letter-card">
+    <div id="letter-text"></div>
+  </div>
+</div>
+
+<script>
+// Rain effect
+const canvas = document.getElementById('rain');
+const ctx = canvas.getContext('2d');
+let w,h;
+
+function resize(){
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+const imgs = ['strawberry.png','lily.png'].map(src=>{
+  const img = new Image();
+  img.src = src;
+  return img;
+});
+
+const drops = Array.from({length:70},()=>({
+  x:Math.random()*w,
+  y:Math.random()*h,
+  s:0.6+Math.random()*1.3,
+  size:36+Math.random()*28,
+  img:imgs[Math.floor(Math.random()*imgs.length)]
+}));
+
+function animate(){
+  ctx.clearRect(0,0,w,h);
+  drops.forEach(d=>{
+    ctx.drawImage(d.img,d.x,d.y,d.size,d.size);
+    d.y += d.s;
+    if(d.y > h){
+      d.y = -d.size;
+      d.x = Math.random()*w;
+    }
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* Typewriter effect */
+const text = `Dear Hailey/Hyacinth/XxIrzcookiexX
+
+MERRY CHRISTMAS!!!!! I hope you like the website gift I made for you whether the puzzles were easy or took awhile to solve. I have to admit it did take awhile to code since I’ve gotten rusty at it 🥲, but I have to admit it was really fun making it. As someone who loves giving to others especially in holidays such as this, it felt unfortunate that I couldn’t offer you something physical the way I usually would to others. But that didn’t stop me from wanting to show my gratitude in other ways, and this is what I thought of . Honestly, this is my first time doing something like this. You may not realize it, but it says a lot about how special of a friend you’re becoming to me that I chose to create this just for you.
+
+Of course, it might seem a little hasty to say we’re close, especially since we’ve only found our way back to talking for a few weeks. But if I’m being honest, I’ve never found myself getting along with someone so naturally in such a short span of time. Though we talk a lot, the way we’re getting to know each other still feels effortless and at least to me, it feels like a quiet sign of the kind of friends we were meant to become. It still surprises me how much we have in common and how quickly we clicked, and it makes me ponder what more the future might bring. It genuinely surprises me how someone like you appeared again during the final month of this year, almost like an unexpected gift from Santa. The only slightly unfortunate thing is wishing we had crossed paths or talked like this much sooner. But when I think about the timing, it almost feels perfect right before the USTET exam, how we both plan going to the same school.
+
+Once again I wish you a merry Christmas and a jolly holiday for the day to come. May every moment this Christmas be memorable for you, for your whole family, and for those you are close with. Hopefully you get all the gifts or wishes you want for Christmas like the Canon camera or whatever it is 🙃. With so much still left unwritten between us, I’m grateful for the present as it is. I hope we remain great friends, and here’s to all the Christmases the future will bring.
+
+From Jm 💙`;
+
+let i = 0;
+const speed = 30;
+const target = document.getElementById("letter-text");
+
+function typeWriter(){
+  if(i < text.length){
+    target.innerHTML += text.charAt(i);
+    i++;
+    setTimeout(typeWriter, speed);
+  }
+}
+typeWriter();
+</script>
+
+</body>
+</html>
